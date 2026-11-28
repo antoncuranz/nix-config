@@ -7,10 +7,4 @@
     unstable.k6
   ];
 
-  homebrew = {
-    casks = [
-      "obsidian"
-      "scroll-reverser"
-    ];
-  };
 }
