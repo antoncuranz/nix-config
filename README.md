@@ -108,6 +108,14 @@ rebuild
 ```
 
 
+### Orca settings
+
+Home Manager writes `~/.config/orca/managed-settings.json` from
+`darwin/orca/default.nix`. The Orca fork reads it at startup and manages app
+and plugin automatic updates; restart Orca after changing it. Other settings
+remain in the Orca profile. App update checks may still run.
+
+
 ### Flake updates
 
 The daily update workflow opens a pull request when inputs change. Configure

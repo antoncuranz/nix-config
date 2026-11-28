@@ -5,6 +5,7 @@
     ./vim
     ./ghostty
     ./dops
+    ./orca
     ./aerospace
     ./karabiner
     ./system-defaults.nix
