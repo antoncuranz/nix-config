@@ -2,6 +2,8 @@
 
 {
   environment.systemPackages = with pkgs; [
+    nodejs
+    ansible
     vim
     lazygit
     htop

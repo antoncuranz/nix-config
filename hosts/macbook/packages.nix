@@ -3,19 +3,15 @@
 {
   environment.systemPackages = with pkgs; [
     # _1password-gui
-    nodejs
     go-critic
     unstable.talosctl
     npm-check-updates
     unstable.virt-manager
-    ansible
     android-tools
     scrcpy
   ];
 
   homebrew = {
-    enable = true;
-
     # casks = [
     #   "obsidian"
     #   "telegram"
