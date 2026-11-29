@@ -2,6 +2,14 @@
 
 {
   environment.systemPackages = with pkgs; [
+    nodejs
+    ansible
+    ansible-lint
+    jdk25
+    pnpm
+    editorconfig-checker
+    yamllint
+    hadolint
     vim
     lazygit
     htop
@@ -20,10 +28,11 @@
     kubectl
     kubectl-cnpg
     kubectx
+    kubeconform
+    kube-linter
     kustomize
     unstable.k9s
     unstable.fluxcd
-    minikube
     unstable.opentofu
     cilium-cli
 
@@ -44,8 +53,7 @@
     unstable.bun
     fzf
     bat
-    unstable.kube-capacity
     yq
-    httpie
+    devcontainer
   ];
 }
