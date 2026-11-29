@@ -1,13 +1,19 @@
-{ config, pkgs, ... }:
+{ config, lib, pkgs, ... }:
 
 {
-  fonts.packages = [ pkgs.geist-font pkgs.jetbrains-mono ];
+  options.orca.defaultTuiAgent = lib.mkOption {
+    type = lib.types.str;
+    default = "codex";
+    description = "Default agent in Orca's agent picker.";
+  };
 
-  home-manager.users."${config.system.primaryUser}".xdg.configFile."orca/managed-settings.json".text = builtins.toJSON {
+  config.fonts.packages = [ pkgs.geist-font pkgs.jetbrains-mono ];
+
+  config.home-manager.users."${config.system.primaryUser}".xdg.configFile."orca/managed-settings.json".text = builtins.toJSON {
     automaticUpdates = false;
     telemetry.optedIn = false;
 
-    defaultTuiAgent = "codex";
+    defaultTuiAgent = config.orca.defaultTuiAgent;
     # Orca enables agents absent from this list; extend it when new agents appear.
     disabledTuiAgents = [
       "claude-agent-teams" "codebuddy" "openclaude" "autohand" "opencode2" "mimo-code"
@@ -17,21 +23,10 @@
       "copilot" "grok" "devin" "ante" "trae" "muse" "zcode" "prime-agent" "dsh" "jcode"
     ];
 
-    theme = "system";
-    uiLanguage = "system";
-    appFontFamily = "Geist";
     pluginAppThemeLight = "match-terminal";
     pluginAppThemeDark = "match-terminal";
     leftSidebarAppearanceMode = "match-terminal";
     terminalFontFamily = "JetBrains Mono";
-    terminalFontSize = 15;
-    terminalFontWeight = 500;
-    terminalFontWeightBold = 700;
-    terminalLineHeight = 1;
-    terminalCursorStyle = "block";
-    terminalCursorBlink = true;
-    terminalPaddingX = 14;
-    terminalPaddingY = 7;
     terminalThemeDark = "custom:ghostty:github-dark";
     terminalThemeLight = "custom:ghostty:github-light-ghostty";
     terminalUseSeparateLightTheme = true;
