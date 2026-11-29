@@ -3,7 +3,10 @@
 {
   home.username = "ant0n";
   home.homeDirectory = "/Users/ant0n";
-  home.sessionPath = [ "$HOME/.npm-global/bin" ];
+  home.sessionPath = [
+    "$HOME/.npm-global/bin"
+    "$HOME/.opencode/bin"
+  ];
   home.sessionVariables = {
     EDITOR = "nvim";
     TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE = "/var/run/docker.sock";
