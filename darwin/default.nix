@@ -24,6 +24,25 @@
     })
   ];
 
+  vim.enable = true;
+  karabiner.enable = true;
+  aerospace.enable = true;
+  ghostty.enable = true;
+  dops.enable = true;
+
+  system.primaryUser = "ant0n";
+  users.knownUsers = [ "ant0n" ];
+  users.users.ant0n = {
+    home = "/Users/ant0n";
+    uid = 501;
+    shell = pkgs.fish;
+  };
+  home-manager.useGlobalPkgs = true;
+  home-manager.useUserPackages = true;
+  system.stateVersion = 4;
+  nixpkgs.hostPlatform = "aarch64-darwin";
+  homebrew.enable = true;
+
   programs.fish.enable = true;
   nixpkgs.config.allowUnfree = true;
   nix.settings.experimental-features = "nix-command flakes";

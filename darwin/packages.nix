@@ -2,6 +2,14 @@
 
 {
   environment.systemPackages = with pkgs; [
+    nodejs
+    ansible
+    ansible-lint
+    jdk25
+    pnpm
+    editorconfig-checker
+    yamllint
+    hadolint
     vim
     lazygit
     htop
