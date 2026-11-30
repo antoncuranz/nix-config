@@ -69,8 +69,8 @@ The public `antoncuranz` Cachix cache uses a write token stored as the
 repository Actions secret `CACHIX_AUTH_TOKEN`. Pull requests from this
 repository and pushes to `main` upload the Serverton, macbook, and workbook runtime closures.
 Forked pull requests build using the public cache without an upload token.
-Serverton is configured to use this cache once the new configuration has
-been activated. Review Nix store contents for secrets before publishing; a
+Serverton, macbook, and workbook use this cache after activating their
+configurations. Review Nix store contents for secrets before publishing; a
 binary cache is not a secret store.
 
 CI runs sbomnix's vulnxscan against the Serverton runtime closure and lists
@@ -107,6 +107,17 @@ nix --extra-experimental-features nix-command --extra-experimental-features flak
 rebuild
 ```
 
+
+### AeroSpace development builds
+
+Run **Build AeroSpace snapshot** from the repository's Actions tab with the
+full SHA of the desired commit on AeroSpace's `main` branch. The workflow
+builds the upstream app and CLI with Xcode, publishes a prerelease ZIP, and
+prints an `aerospace.devBuild` pin in the run summary.
+
+Copy the pin into `darwin/default.nix` for both Macs, or into
+`hosts/macbook/default.nix` or `hosts/workbook/default.nix` for one Mac, then
+rebuild that host. Remove the pin to select AeroSpace from Nixpkgs again.
 
 ### Orca settings
 

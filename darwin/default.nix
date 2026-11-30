@@ -46,7 +46,11 @@
 
   programs.fish.enable = true;
   nixpkgs.config.allowUnfree = true;
-  nix.settings.experimental-features = "nix-command flakes";
+  nix.settings = {
+    experimental-features = "nix-command flakes";
+    extra-substituters = [ "https://antoncuranz.cachix.org" ];
+    extra-trusted-public-keys = [ "antoncuranz.cachix.org-1:x5CEEQw2qfTLTKzuyvmW8D5DAd5RHtQ1EJvm1uDUTK4=" ];
+  };
 
   # system.activationScripts.postUserActivation.text = ''
   #   # Following line should allow us to avoid a logout/login cycle
