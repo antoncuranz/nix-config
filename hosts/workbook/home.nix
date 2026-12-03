@@ -5,7 +5,6 @@
 
   home.sessionPath = [
     "$HOME/.local/bin"
-    "$HOME/intellij-server-2027.1/bin"
   ];
   home.shellAliases = {
     vzf = "vim $(fzf --preview 'bat -n --color=always --theme=ansi {}')";

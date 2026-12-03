@@ -55,5 +55,6 @@
     bat
     yq
     devcontainer
+    pyright
   ];
 }

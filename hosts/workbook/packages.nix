@@ -5,6 +5,7 @@
     glab
     sshuttle
     unstable.k6
+    intellij-server
   ];
 
 }

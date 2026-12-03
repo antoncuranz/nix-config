@@ -22,6 +22,8 @@
       lighter = final.callPackage ./lighter/package.nix { };
       # My fork of Orca; drop this once its changes are in an Orca release.
       orca = final.callPackage ./orca/package.nix { };
+      # Not in nixpkgs.
+      intellij-server = final.callPackage ./intellij-server/package.nix { };
     })
   ];
 

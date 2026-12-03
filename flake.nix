@@ -48,6 +48,7 @@
     packages.aarch64-darwin = {
       lighter = nixpkgs.legacyPackages.aarch64-darwin.callPackage ./darwin/lighter/package.nix { };
       orca = nixpkgs.legacyPackages.aarch64-darwin.callPackage ./darwin/orca/package.nix { };
+      intellij-server = (import nixpkgs { system = "aarch64-darwin"; config.allowUnfree = true; }).callPackage ./darwin/intellij-server/package.nix { };
     };
 
     nixosConfigurations.serverton = nixpkgs.lib.nixosSystem {

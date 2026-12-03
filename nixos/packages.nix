@@ -32,5 +32,6 @@
     dig
     usbutils
     ripgrep
+    btop
   ];
 }
