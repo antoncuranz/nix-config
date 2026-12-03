@@ -1,7 +1,7 @@
 <domain type="kvm">
   <name>ubuntu</name>
   <uuid>1fddf409-4ab3-4d0d-b83a-4c4ae95ed8f6</uuid>
-  <memory unit="MiB">10240</memory>
+  <memory unit="MiB">18432</memory>
   <vcpu placement="static">4</vcpu>
   <memoryBacking>
     <nosharepages/>
