@@ -23,13 +23,16 @@
       "copilot" "grok" "devin" "ante" "trae" "muse" "zcode" "prime-agent" "dsh" "jcode"
     ];
 
-    pluginAppThemeLight = "match-terminal";
-    pluginAppThemeDark = "match-terminal";
-    leftSidebarAppearanceMode = "match-terminal";
+    # pluginAppThemeLight = "match-terminal";
+    # pluginAppThemeDark = "match-terminal";
+    # leftSidebarAppearanceMode = "match-terminal";
     terminalFontFamily = "JetBrains Mono";
     terminalThemeDark = "custom:ghostty:github-dark";
     terminalThemeLight = "custom:ghostty:github-light-ghostty";
     terminalUseSeparateLightTheme = true;
     terminalCustomThemes = builtins.fromJSON (builtins.readFile ./themes.json);
+    codeFontSmoothing = "native";
+    editorLigatures = "auto";
+    editorKeybindings = "vim";
   };
 }

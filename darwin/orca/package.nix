@@ -6,11 +6,11 @@
 
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "orca";
-  version = "1.4.284-fork.3";
+  version = "1.4.284-fork.4";
 
   src = fetchurl {
     url = "https://github.com/antoncuranz/orca/releases/download/v${finalAttrs.version}/orca-macos-arm64.zip";
-    hash = "sha256-wAHAEGfGUCyyHJruOeTBYu+EhsqgnWk//IRmCcmpz8g=";
+    hash = "sha256-lWcJEQtcAGPoAcDnNYjfodfgIghhqY/kMmKVZtR47oA=";
   };
 
   nativeBuildInputs = [ unzip ];
