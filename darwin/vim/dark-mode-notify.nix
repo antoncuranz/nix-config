@@ -14,7 +14,6 @@ let
     nativeBuildInputs = [
       pkgs.swift
       pkgs.swiftpm
-      pkgs.swiftPackages.Foundation
     ];
 
     phases = [ "unpackPhase" "buildPhase" "installPhase" ];
