@@ -56,6 +56,11 @@
 
   # hardware
   boot.initrd.availableKernelModules = [ "xhci_pci" "ahci" "nvme" "usbhid" "usb_storage" "sd_mod" ];
+  # Use the latest kernel available in the pinned nixpkgs release, with
+  # OpenZFS 2.4 for compatibility with the newest kernel series.
+  boot.kernelPackages = pkgs.linuxPackages_latest;
+  boot.zfs.package = pkgs.zfs_2_4;
+
   boot.kernelModules = [ "kvm-intel" "r8125" ];
   boot.blacklistedKernelModules = [ "r8169" ];
   boot.extraModulePackages = [
