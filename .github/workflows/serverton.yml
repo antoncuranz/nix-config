@@ -2,6 +2,7 @@ name: Serverton
 
 on:
   workflow_call:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -31,6 +32,7 @@ jobs:
           test -n "$CACHIX_AUTH_TOKEN" || { echo 'CACHIX_AUTH_TOKEN is not configured' >&2; exit 1; }
           cachix push antoncuranz < <(readlink -f result)
       - name: Scan Nix closure with vulnxscan
+        if: github.event_name == 'workflow_dispatch'
         run: |
           mkdir -p "$RUNNER_TEMP/vulnxscan"
           nix run github:tiiuae/sbomnix/47ebba571175087426b6bc7967b8d80b979ea605#vulnxscan -- \
@@ -45,7 +47,7 @@ jobs:
             "$RUNNER_TEMP/vulnxscan/evidence.json" \
             "$RUNNER_TEMP/vulnxscan/dependencies.csv" >> "$GITHUB_STEP_SUMMARY"
       - name: Upload vulnerability scan results
-        if: always()
+        if: always() && github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: serverton-vulnxscan

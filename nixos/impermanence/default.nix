@@ -15,12 +15,7 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    boot.initrd.postResumeCommands = lib.mkIf (!config.boot.initrd.systemd.enable) (lib.mkAfter ''
-      echo "[impermanence] rolling back zroot@blank"
-      zfs rollback -r zroot/root@blank
-    '');
-
-    boot.initrd.systemd.services.impermanence-rollback = lib.mkIf config.boot.initrd.systemd.enable {
+    boot.initrd.systemd.services.impermanence-rollback = {
       description = "Rollback root dataset";
       wantedBy = [ "initrd.target" ];
       after = [ "zfs.target" ];

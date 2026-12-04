@@ -16,7 +16,6 @@ in
         "/etc/initrd-pushover/user" = "/persist/secrets/initrd/pushover-user";
       };
       systemd = {
-        enable = true;
         storePaths = [ pkgs.cacert ];
         initrdBin = [
           pkgs.psmisc
