@@ -10,14 +10,11 @@ permissions:
   contents: read
 
 jobs:
-  serverton:
-    uses: ./.github/workflows/serverton.yml
-    secrets: inherit
   macos:
     uses: ./.github/workflows/macos.yml
     secrets: inherit
   auto-merge:
-    needs: [serverton, macos]
+    needs: [macos]
     if: >-
       github.event_name == 'pull_request' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
