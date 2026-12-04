@@ -2,6 +2,7 @@
 
 {
   environment.systemPackages = with pkgs; [
+    openssh
     nodejs
     ansible
     ansible-lint
@@ -12,9 +13,8 @@
     hadolint
     vim
     lazygit
-    htop
+    btop
     wget
-    git-crypt
     tree
     tig
 

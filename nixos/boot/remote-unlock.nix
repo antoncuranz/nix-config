@@ -33,6 +33,7 @@ in
         ];
         authorizedKeys = [
           "${sshKeys.am}"
+          "${sshKeys.aw}"
           "${sshKeys.at}"
         ];
       };
