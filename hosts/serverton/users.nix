@@ -13,7 +13,6 @@
     hashedPasswordFile = config.sops.secrets.hashedPassword.path;
     openssh.authorizedKeys.keys = [
       "${sshKeys.am}"
-      "${sshKeys.at}"
       "${sshKeys.aw}"
     ];
   };
@@ -31,7 +30,7 @@
     isNormalUser = true;
     group = "cloudlab-ci";
     extraGroups = [ "libvirtd" ];
-    openssh.authorizedKeys.keys = [ "restrict ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBVxfzbnhpgKgHn5KVC3gv4dCcSIB5ib0Wnsreg4Viei cloudlab-forgejo-serverton" ];
+    openssh.authorizedKeys.keys = [ "${sshKeys.fjci}" ];
   };
   users.groups.cloudlab-ci = { };
   services.openssh.settings.AllowUsers = [ "cloudlab-ci" ];
