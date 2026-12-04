@@ -2,6 +2,7 @@
 
 {
   boot.zfs.extraPools = [ "nvme" ];
+  boot.zfs.forceImportRoot = false;
 
   networking.hostName = "serverton";
   networking.hostId = "7bdc28b5";
