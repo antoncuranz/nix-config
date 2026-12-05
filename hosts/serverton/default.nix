@@ -38,7 +38,7 @@
 
   forgejoRunner = {
     enable = true;
-    uuid = "9232506b-3aa4-4eab-8256-e7b66756972d";
+    uuid = "0d85843f-5273-473e-9489-3e682b60b032";
     stateDirectories = [ "vyos-lts" ];
   };
 
