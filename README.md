@@ -10,9 +10,12 @@ initialization script is preserved as the encrypted JSON value
 `initSambaScriptBase64`.
 
 On the Mac, install sops and age and keep the recovery key at
-`~/.config/sops/age/keys.txt`. Check decryption without printing secrets:
+`~/.config/sops/age/keys.txt`. On macOS, sops only looks there if it is told
+to (its default is `~/Library/Application Support/sops/age/keys.txt`), so set
+`SOPS_AGE_KEY_FILE`. Check decryption without printing secrets:
 
 ```sh
+export SOPS_AGE_KEY_FILE=~/.config/sops/age/keys.txt
 sops --decrypt secrets/secrets.enc.json >/dev/null
 ```
 
@@ -98,7 +101,8 @@ settings on `git.cura.nz`. Put the displayed UUID into `forgejoRunner.uuid` in
 `forgejo-runner/token`:
 
 ```sh
-sops set secrets/secrets.enc.json '["forgejo-runner"]["token"]' '"<token>"'
+SOPS_AGE_KEY_FILE=~/.config/sops/age/keys.txt \
+  sops set secrets/secrets.enc.json '["forgejo-runner"]["token"]' '"<token>"'
 ```
 
 Add the secret **before** merging. Comin deploys `main`, and activation fails
