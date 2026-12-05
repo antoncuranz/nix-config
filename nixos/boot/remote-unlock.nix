@@ -27,7 +27,6 @@ in
         enable = true;
         port = 2222;
         hostKeys = [
-          /persist/secrets/initrd/ssh_host_rsa_key
           /persist/secrets/initrd/ssh_host_ed25519_key
         ];
         authorizedKeys = [
