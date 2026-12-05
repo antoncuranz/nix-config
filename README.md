@@ -10,9 +10,12 @@ initialization script is preserved as the encrypted JSON value
 `initSambaScriptBase64`.
 
 On the Mac, install sops and age and keep the recovery key at
-`~/.config/sops/age/keys.txt`. Check decryption without printing secrets:
+`~/.config/sops/age/keys.txt`. On macOS, sops only looks there if it is told
+to (its default is `~/Library/Application Support/sops/age/keys.txt`), so set
+`SOPS_AGE_KEY_FILE`. Check decryption without printing secrets:
 
 ```sh
+export SOPS_AGE_KEY_FILE=~/.config/sops/age/keys.txt
 sops --decrypt secrets/secrets.enc.json >/dev/null
 ```
 
@@ -82,6 +85,34 @@ the reported package is affected. Other findings remain in the artifact. The
 report is informational: results can include false positives and miss vulnerabilities.
 Vulnxscan combines Grype, OSV, and vulnix; a finding reported only by vulnix
 may still be a name-matching false positive. Findings do not fail the job.
+
+### Forgejo runner
+
+Serverton runs a Forgejo Actions runner for `git.cura.nz`
+(`nixos/forgejo-runner`, unit `forgejo-runner-default`). Its label `nix` is a
+`host` executor: jobs run on Serverton without containers, share the Nix store
+and can use `/dev/kvm`. The service sandbox (dynamic user, read-only system)
+is the only isolation, so register the runner only for repositories whose
+writers are trusted. The vyos-lts pipeline uses it.
+
+To register it, choose **Create new runner** in the repository's Actions
+settings on `git.cura.nz`. Put the displayed UUID into `forgejoRunner.uuid` in
+`hosts/serverton/default.nix`, and the token into the encrypted file as
+`forgejo-runner/token`:
+
+```sh
+SOPS_AGE_KEY_FILE=~/.config/sops/age/keys.txt \
+  sops set secrets/secrets.enc.json '["forgejo-runner"]["token"]' '"<token>"'
+```
+
+Add the secret **before** merging. Comin deploys `main`, and activation fails
+if the secret is missing. Labels come from the configuration, not from the
+registration dialog.
+
+Job data that must survive between jobs goes in `forgejoRunner.stateDirectories`
+(`/var/lib/<name>`, currently `vyos-lts`). Dynamic-user state is under
+`/var/lib/private`, which is persisted as a whole with mode 0700 because systemd
+rejects a more permissive parent directory.
 
 ## Installation
 

@@ -36,6 +36,12 @@
   virtualization.enable = true;
   agentAccess.enable = true;
 
+  forgejoRunner = {
+    enable = true;
+    uuid = "9232506b-3aa4-4eab-8256-e7b66756972d";
+    stateDirectories = [ "vyos-lts" ];
+  };
+
   services.comin = {
     enable = true;
     exporter.listen_address = "127.0.0.1";

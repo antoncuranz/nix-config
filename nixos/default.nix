@@ -10,6 +10,7 @@
     ./backup
     ./power
     ./agent-access
+    ./forgejo-runner
 
     ./packages.nix
 
