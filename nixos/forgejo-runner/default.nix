@@ -1,21 +1,11 @@
 { config, lib, pkgs, utils, ... }:
 
-# Forgejo Actions runner with a `host` executor label: jobs run directly on
-# this machine (no containers), share its /nix/store and can use /dev/kvm.
-# Used by the vyos-lts pipeline (`runs-on: nix`).
-#
-# There is no isolation between jobs and the host beyond the service's
-# systemd sandbox (DynamicUser, read-only system, no root): only register the
-# runner for repositories whose writers are trusted.
-#
-# Registration: Forgejo → repository/organization settings → Actions →
-# Runners → "Create new runner". Put the UUID into `forgejoRunner.uuid` and the
-# token into the sops secret `forgejo-runner/token`.
+# Host executor: jobs run unisolated on this machine (beyond the systemd
+# sandbox). Only register the runner for repositories with trusted writers.
 
 let
   cfg = config.forgejoRunner;
   instance = "default";
-  # The upstream module escapes the instance name in the unit name.
   unit = "forgejo-runner-${utils.escapeSystemdPath instance}";
 in
 {
@@ -25,35 +15,26 @@ in
     url = lib.mkOption {
       type = lib.types.str;
       default = "https://git.cura.nz/";
-      description = "Base URL of the Forgejo instance.";
     };
 
     uuid = lib.mkOption {
       type = lib.types.str;
-      description = "UUID of the registered runner (not secret; the token is).";
     };
 
     label = lib.mkOption {
       type = lib.types.str;
       default = "nix";
-      description = "`runs-on` label served by this runner.";
     };
 
     capacity = lib.mkOption {
       type = lib.types.ints.positive;
       default = 1;
-      description = "Number of concurrent jobs.";
     };
 
     stateDirectories = lib.mkOption {
       type = lib.types.listOf lib.types.str;
       default = [ ];
-      example = [ "vyos-lts" ];
-      description = ''
-        Extra directories under /var/lib that jobs can write to and that
-        survive between jobs (the service is otherwise read-only outside its
-        own state directory).
-      '';
+      description = "Extra persistent, job-writable directories under /var/lib.";
     };
   };
 
@@ -73,8 +54,6 @@ in
         };
       };
       secrets.server.connections.default.token_url = config.sops.secrets."forgejo-runner/token".path;
-      # Outside of `nix develop`: what actions/checkout (git, node) and
-      # Makefiles that re-exec into a flake devShell (make, nix) need.
       hostPackages = with pkgs; [
         bash
         coreutils
@@ -94,9 +73,8 @@ in
       SupplementaryGroups = [ "kvm" ];
     };
 
-    # DynamicUser state lives in /var/lib/private/<dir>; systemd requires that
-    # directory to be mode 0700, so persist it as a whole rather than per
-    # service (impermanence would create the parent with 0755).
+    # DynamicUser state lives in /var/lib/private, which systemd requires to be
+    # 0700; impermanence would create it 0755 if only subdirectories were persisted.
     environment.persistence."/persist".directories = lib.mkIf config.impermanence.enable [
       { directory = "/var/lib/private"; mode = "0700"; }
     ];
