@@ -39,7 +39,7 @@
   # CI runner for git.cura.nz (vyos-lts pipeline, `runs-on: nix`).
   forgejoRunner = {
     enable = true;
-    uuid = "00000000-0000-0000-0000-000000000000"; # TODO: UUID from "Create new runner"
+    uuid = "9232506b-3aa4-4eab-8256-e7b66756972d";
     # /var/lib/vyos-lts: retrieved releases, template ISO cache, run lock
     stateDirectories = [ "vyos-lts" ];
   };
