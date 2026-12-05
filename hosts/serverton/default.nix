@@ -36,6 +36,14 @@
   virtualization.enable = true;
   agentAccess.enable = true;
 
+  # CI runner for git.cura.nz (vyos-lts pipeline, `runs-on: nix`).
+  forgejoRunner = {
+    enable = true;
+    uuid = "00000000-0000-0000-0000-000000000000"; # TODO: UUID from "Create new runner"
+    # /var/lib/vyos-lts: retrieved releases, template ISO cache, run lock
+    stateDirectories = [ "vyos-lts" ];
+  };
+
   services.comin = {
     enable = true;
     exporter.listen_address = "127.0.0.1";

@@ -83,6 +83,33 @@ report is informational: results can include false positives and miss vulnerabil
 Vulnxscan combines Grype, OSV, and vulnix; a finding reported only by vulnix
 may still be a name-matching false positive. Findings do not fail the job.
 
+### Forgejo runner
+
+Serverton runs a Forgejo Actions runner for `git.cura.nz`
+(`nixos/forgejo-runner`, unit `forgejo-runner-default`). Its label `nix` is a
+`host` executor: jobs run on Serverton without containers, share the Nix store
+and can use `/dev/kvm`. The service sandbox (dynamic user, read-only system)
+is the only isolation, so register the runner only for repositories whose
+writers are trusted. The vyos-lts pipeline uses it.
+
+To register it, choose **Create new runner** in the repository's Actions
+settings on `git.cura.nz`. Put the displayed UUID into `forgejoRunner.uuid` in
+`hosts/serverton/default.nix`, and the token into the encrypted file as
+`forgejo-runner/token`:
+
+```sh
+sops set secrets/secrets.enc.json '["forgejo-runner"]["token"]' '"<token>"'
+```
+
+Add the secret **before** merging. Comin deploys `main`, and activation fails
+if the secret is missing. Labels come from the configuration, not from the
+registration dialog.
+
+Job data that must survive between jobs goes in `forgejoRunner.stateDirectories`
+(`/var/lib/<name>`, currently `vyos-lts`). Dynamic-user state is under
+`/var/lib/private`, which is persisted as a whole with mode 0700 because systemd
+rejects a more permissive parent directory.
+
 ## Installation
 
 ```bash
