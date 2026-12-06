@@ -100,9 +100,14 @@ labels:
   Podman. Both share the runner-level container options: `/dev/kvm` and every
   entry in `forgejoRunner.stateDirectories` bind-mounted at `/var/lib/<name>`.
   They do not inherit the host Nix store or `hostPackages`. The Podman socket is
-  used only for the runner connection and is not mounted into job containers
-  (`container.docker_host = "-"` plus `DOCKER_HOST`). The label names are
-  scheduling selectors; every `docker://` label on this runner uses Podman.
+  used for the runner connection and is mounted into job containers at
+  `/var/run/docker.sock` (`container.mountDockerSocket = true`). This gives jobs
+  root-equivalent access to the host Podman daemon, so this runner is for
+  trusted workflows only. Podman's Docker API does not provide BuildKit;
+  `docker buildx` needs a `docker-container` builder
+  (`docker/setup-buildx-action`) or the workflow should use `podman build` and
+  `podman push`. The label names are scheduling selectors; every `docker://`
+  label on this runner uses Podman.
 
 The runner settings live in `nixos/forgejo-runner/default.nix`; the host sets
 the image, device options and state-directory exposure through

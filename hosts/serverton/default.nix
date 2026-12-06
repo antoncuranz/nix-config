@@ -48,6 +48,7 @@
       ];
       options = "--device /dev/kvm";
       mountStateDirectories = true;
+      mountDockerSocket = true;
     };
   };
 

@@ -67,10 +67,16 @@ in
         description = "Bind each stateDirectories entry into job containers.";
       };
 
+      mountDockerSocket = lib.mkOption {
+        type = lib.types.bool;
+        default = false;
+        description = "Mount the Docker-compatible socket into job containers at /var/run/docker.sock.";
+      };
+
       dockerHost = lib.mkOption {
         type = lib.types.str;
         default = "unix:///run/podman/podman.sock";
-        description = "Docker-compatible socket for the runner connection. It is not mounted into job containers.";
+        description = "Docker-compatible socket for the runner connection and optional job-container mount.";
       };
     };
   };
@@ -87,7 +93,8 @@ in
           timeout = "3h";
         };
         container = lib.mkIf cfg.container.enable {
-          docker_host = "-";
+          docker_host =
+            if cfg.container.mountDockerSocket then cfg.container.dockerHost else "-";
           options = lib.concatStringsSep "\n" (
             lib.optionals cfg.container.mountStateDirectories
               (map (d: "--volume /var/lib/${d}:/var/lib/${d}") cfg.stateDirectories)
