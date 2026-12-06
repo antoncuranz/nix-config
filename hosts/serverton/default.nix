@@ -48,9 +48,10 @@
         "podman-kvm:docker://docker.gitea.com/runner-images:ubuntu-26.04"
       ];
       # TAP networking for the lab. Both container labels share these options;
-      # the tun module is loaded on the host, and forwarding is disabled so a
-      # lab router cannot use the container uplink.
-      options = "--device /dev/kvm --device /dev/net/tun --cap-add NET_ADMIN --sysctl net.ipv4.ip_forward=0";
+      # the tun module is loaded on the host, NET_RAW allows AF_PACKET frames,
+      # and forwarding is disabled so a lab router cannot use the container
+      # uplink.
+      options = "--device /dev/kvm --device /dev/net/tun --cap-add NET_ADMIN --cap-add NET_RAW --sysctl net.ipv4.ip_forward=0";
       mountStateDirectories = true;
       mountDockerSocket = true;
     };

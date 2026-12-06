@@ -98,10 +98,11 @@ labels:
 - `podman` and `podman-kvm` are container labels
   (`docker://docker.gitea.com/runner-images:ubuntu-26.04`) backed by rootful
   Podman. Both share the runner-level container options: `/dev/kvm`,
-  `/dev/net/tun`, `NET_ADMIN`, `/var/lib/vyos-lts` and
-  `net.ipv4.ip_forward=0`. The TUN device and capability let the VyOS
+  `/dev/net/tun`, `NET_ADMIN`, `NET_RAW`, `/var/lib/vyos-lts` and
+  `net.ipv4.ip_forward=0`. The TUN device and `NET_ADMIN` let the VyOS
   integration lab create TAP interfaces inside the job container's network
-  namespace; forwarding is disabled so a lab router cannot use the container
+  namespace; `NET_RAW` lets the harness inject and observe frames with
+  `AF_PACKET`; forwarding is disabled so a lab router cannot use the container
   uplink. The options apply to both labels, so the `podman` checks job receives
   them too. They do not inherit the host Nix store or `hostPackages`. The Podman
   socket is used for the runner connection and is mounted into job containers at
