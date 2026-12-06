@@ -88,14 +88,29 @@ may still be a name-matching false positive. Findings do not fail the job.
 
 ### Forgejo runner
 
-Serverton runs a Forgejo Actions runner for `git.cura.nz`
-(`nixos/forgejo-runner`, unit `forgejo-runner-default`). Its label `nix` is a
-`host` executor: jobs run on Serverton without containers, share the Nix store
-and can use `/dev/kvm`. The service sandbox (dynamic user, read-only system)
-is the only isolation, so register the runner only for repositories whose
-writers are trusted. The vyos-lts pipeline uses it.
+Serverton runs one Forgejo Actions runner for `git.cura.nz`
+(`nixos/forgejo-runner`, unit `forgejo-runner-default`). It advertises three
+labels:
 
-To register it, choose **Create new runner** in the repository's Actions
+- `nix` is a `host` executor. Jobs run on Serverton without containers, share
+  the Nix store and can use `/dev/kvm`. The systemd service sandbox is the only
+  isolation, so register it only for repositories whose writers are trusted.
+- `podman` and `kvm` are container labels
+  (`docker://docker.gitea.com/runner-images:ubuntu-26.04`) backed by rootful
+  Podman. Both use the same runner-level container options, so both get
+  `/dev/kvm` and the base-image cache bind-mounted; they do not inherit the host
+  Nix store or `hostPackages`. The Podman socket is used only for the runner
+  connection and is not mounted into job containers
+  (`container.docker_host = "-"` plus `DOCKER_HOST`). `podman` is a scheduling
+  name, not a runtime selector: every `docker://` label on this runner uses
+  Podman.
+
+The runner settings live in `nixos/forgejo-runner/default.nix`; the host sets
+the image, device options and cache path through `forgejoRunner.container` in
+`hosts/serverton/default.nix`. The module derives the cache volume,
+`valid_volumes`, tmpfiles rule and `/cache` persistence from `container.cache`.
+
+To register the runner, choose **Create new runner** in the repository's Actions
 settings on `git.cura.nz`. Put the displayed UUID into `forgejoRunner.uuid` in
 `hosts/serverton/default.nix`, and the token into the encrypted file as
 `forgejo-runner/token`:
@@ -105,14 +120,30 @@ SOPS_AGE_KEY_FILE=~/.config/sops/age/keys.txt \
   sops set secrets/secrets.enc.json '["forgejo-runner"]["token"]' '"<token>"'
 ```
 
-Add the secret **before** merging. Comin deploys `main`, and activation fails
-if the secret is missing. Labels come from the configuration, not from the
-registration dialog.
+Add the secret **before** merging. Comin deploys `main`, and activation fails if
+the secret is missing. Labels come from the configuration, not from the
+registration dialog, so adding the `podman`/`kvm` labels does not require a new
+runner registration or token.
 
-Job data that must survive between jobs goes in `forgejoRunner.stateDirectories`
-(`/var/lib/<name>`, currently `vyos-lts`). Dynamic-user state is under
-`/var/lib/private`, which is persisted as a whole with mode 0700 because systemd
-rejects a more permissive parent directory.
+The base-image cache lives at `/var/lib/vyos-lts/vyos-config-cache` and is
+persisted from `/cache`; it is a trusted CI cache, mode 0777, and rootful Podman
+writes root-owned files there. The lock files are owned by whichever user
+creates them, so do not alternate the old host-based cache writer and a
+container job on this cache; retire the host writer before relying on the
+container jobs.
+An existing host-runner cache lives under
+`/persist/var/lib/private/vyos-lts/vyos-config-cache`; copy the images and
+metadata (not the lock files) to `/cache/var/lib/vyos-lts/vyos-config-cache`
+before the first container run if you want to avoid re-downloading. Podman
+image storage is persisted at `/var/lib/containers`. Dynamic-user state is
+under `/var/lib/private`, persisted as a whole with mode 0700 because systemd
+rejects a more permissive parent directory. `forgejoRunner.stateDirectories`
+remains available for other persistent job directories.
+
+The `ubuntu-latest` label used by the vyos-lts checks workflow is not provided
+by this host. A job can target `podman` instead, but it will also get `/dev/kvm`
+and the cache mount; use a separate runner for generic container jobs without
+those.
 
 ## Installation
 
