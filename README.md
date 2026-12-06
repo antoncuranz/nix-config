@@ -88,14 +88,34 @@ may still be a name-matching false positive. Findings do not fail the job.
 
 ### Forgejo runner
 
-Serverton runs a Forgejo Actions runner for `git.cura.nz`
-(`nixos/forgejo-runner`, unit `forgejo-runner-default`). Its label `nix` is a
-`host` executor: jobs run on Serverton without containers, share the Nix store
-and can use `/dev/kvm`. The service sandbox (dynamic user, read-only system)
-is the only isolation, so register the runner only for repositories whose
-writers are trusted. The vyos-lts pipeline uses it.
+Serverton runs one Forgejo Actions runner for `git.cura.nz`
+(`nixos/forgejo-runner`, unit `forgejo-runner-default`). It advertises three
+labels:
 
-To register it, choose **Create new runner** in the repository's Actions
+- `nix` is a `host` executor. Jobs run on Serverton without containers, share
+  the Nix store and can use `/dev/kvm`. The systemd service sandbox is the only
+  isolation, so register it only for repositories whose writers are trusted.
+- `podman` and `podman-kvm` are container labels
+  (`docker://docker.gitea.com/runner-images:ubuntu-26.04`) backed by rootful
+  Podman. Both share the runner-level container options: `/dev/kvm` and every
+  entry in `forgejoRunner.stateDirectories` bind-mounted at `/var/lib/<name>`.
+  They do not inherit the host Nix store or `hostPackages`. The Podman socket is
+  used for the runner connection and is mounted into job containers at
+  `/var/run/docker.sock` (`container.mountDockerSocket = true`). This gives jobs
+  root-equivalent access to the host Podman daemon, so this runner is for
+  trusted workflows only. Podman's Docker API does not provide BuildKit;
+  `docker buildx` needs a `docker-container` builder
+  (`docker/setup-buildx-action`) or the workflow should use `podman build` and
+  `podman push`. The label names are scheduling selectors; every `docker://`
+  label on this runner uses Podman.
+
+The runner settings live in `nixos/forgejo-runner/default.nix`; the host sets
+the image, device options and state-directory exposure through
+`forgejoRunner.container` in `hosts/serverton/default.nix`. With
+`container.mountStateDirectories = true`, each `stateDirectories` entry is
+bind-mounted into containers at the same `/var/lib/<name>` path.
+
+To register the runner, choose **Create new runner** in the repository's Actions
 settings on `git.cura.nz`. Put the displayed UUID into `forgejoRunner.uuid` in
 `hosts/serverton/default.nix`, and the token into the encrypted file as
 `forgejo-runner/token`:
@@ -105,14 +125,28 @@ SOPS_AGE_KEY_FILE=~/.config/sops/age/keys.txt \
   sops set secrets/secrets.enc.json '["forgejo-runner"]["token"]' '"<token>"'
 ```
 
-Add the secret **before** merging. Comin deploys `main`, and activation fails
-if the secret is missing. Labels come from the configuration, not from the
-registration dialog.
+Add the secret **before** merging. Comin deploys `main`, and activation fails if
+the secret is missing. Labels come from the configuration, not from the
+registration dialog, so adding the `podman`/`podman-kvm` labels does not require
+a new runner registration or token.
 
-Job data that must survive between jobs goes in `forgejoRunner.stateDirectories`
-(`/var/lib/<name>`, currently `vyos-lts`). Dynamic-user state is under
-`/var/lib/private`, which is persisted as a whole with mode 0700 because systemd
-rejects a more permissive parent directory.
+In this deployment `stateDirectories = [ "vyos-lts" ]`, so containers see
+`/var/lib/vyos-lts`, including the existing `vyos-config-cache` subdirectory.
+The state directories are created by the runner's DynamicUser and persisted
+through `/var/lib/private`; no `/cache` copy or migration is needed. Rootful
+Podman writes root-owned files there, so the old host-based writer may not be
+able to modify them after a container job; retire the host writer before
+relying on container jobs. Podman image storage is persisted at
+`/var/lib/containers`. Dynamic-user state is under `/var/lib/private`,
+persisted as a whole with mode 0700 because systemd rejects a more permissive
+parent directory. `forgejoRunner.stateDirectories` is the general mechanism for
+persistent job data; `container.mountStateDirectories` makes those directories
+available to containers.
+
+The `ubuntu-latest` label used by the vyos-lts checks workflow is not provided
+by this host. A job can target `podman` instead, but it will also get `/dev/kvm`
+and the state-directory mounts; use a separate runner for generic container
+jobs without those.
 
 ## Installation
 

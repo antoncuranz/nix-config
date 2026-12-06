@@ -1,7 +1,8 @@
 { config, lib, pkgs, utils, ... }:
 
-# Host executor: jobs run unisolated on this machine (beyond the systemd
-# sandbox). Only register the runner for repositories with trusted writers.
+# Forgejo Actions runner for trusted repositories. The host label runs jobs
+# without isolation (beyond the systemd sandbox); container labels run in
+# Podman containers. Register only repositories with trusted writers.
 
 let
   cfg = config.forgejoRunner;
@@ -10,7 +11,7 @@ let
 in
 {
   options.forgejoRunner = {
-    enable = lib.mkEnableOption "a Forgejo Actions runner (host executor)";
+    enable = lib.mkEnableOption "a Forgejo Actions runner";
 
     url = lib.mkOption {
       type = lib.types.str;
@@ -36,6 +37,48 @@ in
       default = [ ];
       description = "Extra persistent, job-writable directories under /var/lib.";
     };
+
+    container = {
+      enable = lib.mkEnableOption "container jobs for this runner";
+
+      labels = lib.mkOption {
+        type = lib.types.listOf lib.types.str;
+        default = [ ];
+        example = [ "podman-kvm:docker://ghcr.io/astral-sh/uv:python3.14-trixie-slim" ];
+        description = "Container labels to advertise as `<name>:docker://<image>`.";
+      };
+
+      options = lib.mkOption {
+        type = lib.types.str;
+        default = "";
+        example = "--device /dev/kvm";
+        description = "Extra options passed to every job container.";
+      };
+
+      validVolumes = lib.mkOption {
+        type = lib.types.listOf lib.types.str;
+        default = [ ];
+        description = "Additional host paths that workflows may bind into containers.";
+      };
+
+      mountStateDirectories = lib.mkOption {
+        type = lib.types.bool;
+        default = false;
+        description = "Bind each stateDirectories entry into job containers.";
+      };
+
+      mountDockerSocket = lib.mkOption {
+        type = lib.types.bool;
+        default = false;
+        description = "Mount the Docker-compatible socket into job containers at /var/run/docker.sock.";
+      };
+
+      dockerHost = lib.mkOption {
+        type = lib.types.str;
+        default = "unix:///run/podman/podman.sock";
+        description = "Docker-compatible socket for the runner connection and optional job-container mount.";
+      };
+    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -45,9 +88,23 @@ in
       enable = true;
       settings = {
         runner = {
-          labels = [ "${cfg.label}:host" ];
+          labels = [ "${cfg.label}:host" ] ++ lib.optionals cfg.container.enable cfg.container.labels;
           inherit (cfg) capacity;
           timeout = "3h";
+        };
+        container = lib.mkIf cfg.container.enable {
+          docker_host =
+            if cfg.container.mountDockerSocket then cfg.container.dockerHost else "-";
+          options = lib.concatStringsSep "\n" (
+            lib.optionals cfg.container.mountStateDirectories
+              (map (d: "--volume /var/lib/${d}:/var/lib/${d}") cfg.stateDirectories)
+            ++ lib.optional (cfg.container.options != "") cfg.container.options
+          );
+          valid_volumes =
+            lib.optionals cfg.container.mountStateDirectories
+              (map (d: "/var/lib/${d}") cfg.stateDirectories)
+            ++ cfg.container.validVolumes;
+          privileged = false;
         };
         server.connections.default = {
           inherit (cfg) url uuid;
@@ -68,10 +125,21 @@ in
       ];
     };
 
-    systemd.services.${unit}.serviceConfig = {
-      StateDirectory = lib.mkForce ([ "forgejo-runner/${instance}" ] ++ cfg.stateDirectories);
-      SupplementaryGroups = [ "kvm" ];
+    systemd.services.${unit} = {
+      serviceConfig = {
+        StateDirectory = lib.mkForce ([ "forgejo-runner/${instance}" ] ++ cfg.stateDirectories);
+        SupplementaryGroups = [ "kvm" ];
+      };
+      environment.DOCKER_HOST =
+        lib.mkIf cfg.container.enable cfg.container.dockerHost;
     };
+
+    virtualisation.podman.enable = lib.mkIf cfg.container.enable (lib.mkDefault true);
+
+    environment.persistence."/cache".directories =
+      lib.mkIf (cfg.container.enable && config.impermanence.enable) [
+        "/var/lib/containers"
+      ];
 
     # DynamicUser state lives in /var/lib/private, which systemd requires to be
     # 0700; impermanence would create it 0755 if only subdirectories were persisted.
