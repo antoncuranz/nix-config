@@ -39,6 +39,7 @@
   forgejoRunner = {
     enable = true;
     uuid = "0d85843f-5273-473e-9489-3e682b60b032";
+    capacity = 6;
     stateDirectories = [ "vyos-lts" ];
     container = {
       enable = true;
