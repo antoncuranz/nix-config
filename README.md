@@ -134,7 +134,12 @@ container jobs.
 An existing host-runner cache lives under
 `/persist/var/lib/private/vyos-lts/vyos-config-cache`; copy the images and
 metadata (not the lock files) to `/cache/var/lib/vyos-lts/vyos-config-cache`
-before the first container run if you want to avoid re-downloading. Podman
+before the first container run if you want to avoid re-downloading. On an
+in-place upgrade from the old `stateDirectories` layout, `/var/lib/vyos-lts`
+may still be a symlink to `/var/lib/private/vyos-lts`; systemd refuses to mount
+under a symlink. Stop the runner and remove the symlink (`rm /var/lib/vyos-lts`,
+not the target), or reboot so the root rollback removes it, before the cache
+mount can start. Podman
 image storage is persisted at `/var/lib/containers`. Dynamic-user state is
 under `/var/lib/private`, persisted as a whole with mode 0700 because systemd
 rejects a more permissive parent directory. `forgejoRunner.stateDirectories`
