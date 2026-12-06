@@ -95,20 +95,20 @@ labels:
 - `nix` is a `host` executor. Jobs run on Serverton without containers, share
   the Nix store and can use `/dev/kvm`. The systemd service sandbox is the only
   isolation, so register it only for repositories whose writers are trusted.
-- `podman` and `kvm` are container labels
+- `podman` and `podman-kvm` are container labels
   (`docker://docker.gitea.com/runner-images:ubuntu-26.04`) backed by rootful
-  Podman. Both use the same runner-level container options, so both get
-  `/dev/kvm` and the base-image cache bind-mounted; they do not inherit the host
-  Nix store or `hostPackages`. The Podman socket is used only for the runner
-  connection and is not mounted into job containers
-  (`container.docker_host = "-"` plus `DOCKER_HOST`). `podman` is a scheduling
-  name, not a runtime selector: every `docker://` label on this runner uses
-  Podman.
+  Podman. Both share the runner-level container options: `/dev/kvm` and every
+  entry in `forgejoRunner.stateDirectories` bind-mounted at `/var/lib/<name>`.
+  They do not inherit the host Nix store or `hostPackages`. The Podman socket is
+  used only for the runner connection and is not mounted into job containers
+  (`container.docker_host = "-"` plus `DOCKER_HOST`). The label names are
+  scheduling selectors; every `docker://` label on this runner uses Podman.
 
 The runner settings live in `nixos/forgejo-runner/default.nix`; the host sets
-the image, device options and cache path through `forgejoRunner.container` in
-`hosts/serverton/default.nix`. The module derives the cache volume,
-`valid_volumes`, tmpfiles rule and `/cache` persistence from `container.cache`.
+the image, device options and state-directory exposure through
+`forgejoRunner.container` in `hosts/serverton/default.nix`. With
+`container.mountStateDirectories = true`, each `stateDirectories` entry is
+bind-mounted into containers at the same `/var/lib/<name>` path.
 
 To register the runner, choose **Create new runner** in the repository's Actions
 settings on `git.cura.nz`. Put the displayed UUID into `forgejoRunner.uuid` in
@@ -122,33 +122,26 @@ SOPS_AGE_KEY_FILE=~/.config/sops/age/keys.txt \
 
 Add the secret **before** merging. Comin deploys `main`, and activation fails if
 the secret is missing. Labels come from the configuration, not from the
-registration dialog, so adding the `podman`/`kvm` labels does not require a new
-runner registration or token.
+registration dialog, so adding the `podman`/`podman-kvm` labels does not require
+a new runner registration or token.
 
-The base-image cache lives at `/var/lib/vyos-lts/vyos-config-cache` and is
-persisted from `/cache`; it is a trusted CI cache, mode 0777, and rootful Podman
-writes root-owned files there. The lock files are owned by whichever user
-creates them, so do not alternate the old host-based cache writer and a
-container job on this cache; retire the host writer before relying on the
-container jobs.
-An existing host-runner cache lives under
-`/persist/var/lib/private/vyos-lts/vyos-config-cache`; copy the images and
-metadata (not the lock files) to `/cache/var/lib/vyos-lts/vyos-config-cache`
-before the first container run if you want to avoid re-downloading. On an
-in-place upgrade from the old `stateDirectories` layout, `/var/lib/vyos-lts`
-may still be a symlink to `/var/lib/private/vyos-lts`; systemd refuses to mount
-under a symlink. Stop the runner and remove the symlink (`rm /var/lib/vyos-lts`,
-not the target), or reboot so the root rollback removes it, before the cache
-mount can start. Podman
-image storage is persisted at `/var/lib/containers`. Dynamic-user state is
-under `/var/lib/private`, persisted as a whole with mode 0700 because systemd
-rejects a more permissive parent directory. `forgejoRunner.stateDirectories`
-remains available for other persistent job directories.
+In this deployment `stateDirectories = [ "vyos-lts" ]`, so containers see
+`/var/lib/vyos-lts`, including the existing `vyos-config-cache` subdirectory.
+The state directories are created by the runner's DynamicUser and persisted
+through `/var/lib/private`; no `/cache` copy or migration is needed. Rootful
+Podman writes root-owned files there, so the old host-based writer may not be
+able to modify them after a container job; retire the host writer before
+relying on container jobs. Podman image storage is persisted at
+`/var/lib/containers`. Dynamic-user state is under `/var/lib/private`,
+persisted as a whole with mode 0700 because systemd rejects a more permissive
+parent directory. `forgejoRunner.stateDirectories` is the general mechanism for
+persistent job data; `container.mountStateDirectories` makes those directories
+available to containers.
 
 The `ubuntu-latest` label used by the vyos-lts checks workflow is not provided
 by this host. A job can target `podman` instead, but it will also get `/dev/kvm`
-and the cache mount; use a separate runner for generic container jobs without
-those.
+and the state-directory mounts; use a separate runner for generic container
+jobs without those.
 
 ## Installation
 

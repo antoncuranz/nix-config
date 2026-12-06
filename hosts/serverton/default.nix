@@ -39,14 +39,15 @@
   forgejoRunner = {
     enable = true;
     uuid = "0d85843f-5273-473e-9489-3e682b60b032";
+    stateDirectories = [ "vyos-lts" ];
     container = {
       enable = true;
       labels = [
         "podman:docker://docker.gitea.com/runner-images:ubuntu-26.04"
-        "kvm:docker://docker.gitea.com/runner-images:ubuntu-26.04"
+        "podman-kvm:docker://docker.gitea.com/runner-images:ubuntu-26.04"
       ];
       options = "--device /dev/kvm";
-      cache = "/var/lib/vyos-lts/vyos-config-cache";
+      mountStateDirectories = true;
     };
   };
 

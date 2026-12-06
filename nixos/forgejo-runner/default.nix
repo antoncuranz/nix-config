@@ -44,7 +44,7 @@ in
       labels = lib.mkOption {
         type = lib.types.listOf lib.types.str;
         default = [ ];
-        example = [ "kvm:docker://ghcr.io/astral-sh/uv:python3.14-trixie-slim" ];
+        example = [ "podman-kvm:docker://ghcr.io/astral-sh/uv:python3.14-trixie-slim" ];
         description = "Container labels to advertise as `<name>:docker://<image>`.";
       };
 
@@ -61,11 +61,10 @@ in
         description = "Additional host paths that workflows may bind into containers.";
       };
 
-      cache = lib.mkOption {
-        type = lib.types.nullOr lib.types.str;
-        default = null;
-        example = "/var/lib/vyos-lts/vyos-config-cache";
-        description = "Host directory to bind into containers and persist under /cache.";
+      mountStateDirectories = lib.mkOption {
+        type = lib.types.bool;
+        default = false;
+        description = "Bind each stateDirectories entry into job containers.";
       };
 
       dockerHost = lib.mkOption {
@@ -90,12 +89,13 @@ in
         container = lib.mkIf cfg.container.enable {
           docker_host = "-";
           options = lib.concatStringsSep "\n" (
-            lib.optional (cfg.container.cache != null)
-              "--volume ${cfg.container.cache}:${cfg.container.cache}"
+            lib.optionals cfg.container.mountStateDirectories
+              (map (d: "--volume /var/lib/${d}:/var/lib/${d}") cfg.stateDirectories)
             ++ lib.optional (cfg.container.options != "") cfg.container.options
           );
           valid_volumes =
-            lib.optional (cfg.container.cache != null) cfg.container.cache
+            lib.optionals cfg.container.mountStateDirectories
+              (map (d: "/var/lib/${d}") cfg.stateDirectories)
             ++ cfg.container.validVolumes;
           privileged = false;
         };
@@ -129,21 +129,10 @@ in
 
     virtualisation.podman.enable = lib.mkIf cfg.container.enable (lib.mkDefault true);
 
-    systemd.tmpfiles.rules = lib.optionals
-      (cfg.container.enable && cfg.container.cache != null)
-      [
-        "d ${dirOf cfg.container.cache} 0755 root root -"
-        "d ${cfg.container.cache} 0777 root root -"
-      ];
-
     environment.persistence."/cache".directories =
-      lib.mkIf (cfg.container.enable && config.impermanence.enable) (
-        lib.optional (cfg.container.cache != null) {
-          directory = cfg.container.cache;
-          mode = "0777";
-        }
-        ++ [ "/var/lib/containers" ]
-      );
+      lib.mkIf (cfg.container.enable && config.impermanence.enable) [
+        "/var/lib/containers"
+      ];
 
     # DynamicUser state lives in /var/lib/private, which systemd requires to be
     # 0700; impermanence would create it 0755 if only subdirectories were persisted.
