@@ -97,10 +97,14 @@ labels:
   isolation, so register it only for repositories whose writers are trusted.
 - `podman` and `podman-kvm` are container labels
   (`docker://docker.gitea.com/runner-images:ubuntu-26.04`) backed by rootful
-  Podman. Both share the runner-level container options: `/dev/kvm` and every
-  entry in `forgejoRunner.stateDirectories` bind-mounted at `/var/lib/<name>`.
-  They do not inherit the host Nix store or `hostPackages`. The Podman socket is
-  used for the runner connection and is mounted into job containers at
+  Podman. Both share the runner-level container options: `/dev/kvm`,
+  `/dev/net/tun`, `NET_ADMIN`, `/var/lib/vyos-lts` and
+  `net.ipv4.ip_forward=0`. The TUN device and capability let the VyOS
+  integration lab create TAP interfaces inside the job container's network
+  namespace; forwarding is disabled so a lab router cannot use the container
+  uplink. The options apply to both labels, so the `podman` checks job receives
+  them too. They do not inherit the host Nix store or `hostPackages`. The Podman
+  socket is used for the runner connection and is mounted into job containers at
   `/var/run/docker.sock` (`container.mountDockerSocket = true`). This gives jobs
   root-equivalent access to the host Podman daemon, so this runner is for
   trusted workflows only. Podman's Docker API does not provide BuildKit;
