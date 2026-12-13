@@ -126,7 +126,16 @@ in
     };
 
     systemd.services.${unit} = {
+      # Forgejo runs in Kubernetes and can take longer to start than the host.
+      # Wait quietly before starting the runner, including on later restarts.
+      preStart = lib.mkBefore ''
+        until ${pkgs.curl}/bin/curl --silent --fail --max-time 5 ${lib.escapeShellArg "${lib.removeSuffix "/" cfg.url}/api/healthz"} \
+          | ${pkgs.jq}/bin/jq -e '.status == "pass"' >/dev/null 2>&1; do
+          ${pkgs.coreutils}/bin/sleep 10
+        done
+      '';
       serviceConfig = {
+        TimeoutStartSec = "infinity";
         StateDirectory = lib.mkForce ([ "forgejo-runner/${instance}" ] ++ cfg.stateDirectories);
         SupplementaryGroups = [ "kvm" ];
       };
