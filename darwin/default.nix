@@ -35,8 +35,8 @@
   aerospace = {
     enable = true;
     devBuild = {
-      url = "https://github.com/antoncuranz/nix-config/releases/download/aerospace-dev-381b3e2b6436024636138a3df11d2922860b1830/AeroSpace-v0.0.0-SNAPSHOT.zip";
-      hash = "sha256-3rt7INFbN/ey0uSbcasn3nbB5m/l6f686AoJFWwgC0Q=";
+      url = "https://github.com/antoncuranz/nix-config/releases/download/aerospace-dev-fe2dc612e3712514cf0a080643f9c7aa7eaaf6fd/AeroSpace-v0.0.0-SNAPSHOT.zip";
+      hash = "sha256-MU8pGwIrpSSEZyFpc3vOco9yMpnFMuBqDAiGUx0Rri0=";
     };
   };
 
