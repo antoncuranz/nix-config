@@ -8,11 +8,11 @@
 
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "lighter";
-  version = "0.13.11";
+  version = "0.13.12";
 
   src = fetchurl {
     url = "https://github.com/fieldwork-ai/lighter/releases/download/v${finalAttrs.version}/lighter-${finalAttrs.version}-arm64.tar.gz";
-    hash = "sha256-jgET69l+6MjL3P17xZk6PPf06t1taDEWw1Jw9NB72e8=";
+    hash = "sha256-aKyKBeaOfo0kg5fkKUyEdVtKlmUG8us1j0Ku8kvqdtQ=";
   };
 
   dontConfigure = true;
